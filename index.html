@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ModNest</title>
-<meta name="claude:search" content="An Amazon affiliate storefront covering every category, with a sunny yellow illustrated shelf of products, shop-by-category tiles, a searchable product grid with category filters, and View on Amazon buttons. Each product card has a photo or illustration, a short write-up and buying tips, and a contact section lists email and social links. The owner signs in at the bottom to add, edit and publish products. Also called an affiliate shop, product recommendation site or curated gift guide.">
+<meta name="claude:search" content="An Amazon affiliate storefront covering every category, with a sunny yellow illustrated shelf of products, shop-by-category tiles, a searchable product grid with category filters, and View on Amazon buttons. Each product card has a swipeable photo gallery or an illustration, a short write-up and buying tips, and a contact section lists email and social links. The owner signs in at the bottom to add, edit and publish products. Also called an affiliate shop, product recommendation site or curated gift guide.">
 <meta name="description" content="Hand-picked products worth buying, with honest buying tips. Every pick is available on Amazon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -75,6 +75,13 @@ nav a:hover{background:color-mix(in srgb,var(--sunink) 10%,transparent)}
 .pic{position:relative;background:var(--tile);aspect-ratio:5/4;display:grid;place-items:center}
 .pic svg{width:78%;height:78%}
 .pic img{width:90%;height:90%;object-fit:contain;border-radius:8px}
+.pic .badge,.pic .own{z-index:2}
+.gal{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;padding:5%;border-radius:0;scroll-snap-align:center}
+.gp{position:absolute;z-index:1;top:50%;left:8px;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:0;background:rgb(255 255 255/.92);color:#17171c;font:600 26px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.18)}
+.gp.nx{left:auto;right:8px}
+.gc{position:absolute;z-index:1;bottom:10px;right:10px;background:rgb(23 23 28/.78);color:#fff;font-size:13px;padding:2px 9px;border-radius:999px}
 .badge{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
 .body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .cat{font-size:13px;font-weight:600;color:var(--blue)}
@@ -136,8 +143,15 @@ dialog input,dialog textarea,dialog select{width:100%;font:16px Inter,sans-serif
 dialog textarea{min-height:90px;resize:vertical}
 dialog input:focus,dialog textarea:focus,dialog select:focus{border-color:var(--blue);outline:none}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
-.drop{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border:2px dashed var(--line);border-radius:14px}
+.drop{display:grid;gap:12px;padding:12px;border:2px dashed var(--line);border-radius:14px}
 .drop.over{border-color:var(--blue)}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px}
+.tb{width:104px;display:grid;gap:6px}
+.ti{position:relative;height:82px;border-radius:10px;background:var(--tile);display:grid;place-items:center;overflow:hidden}
+.ti img{width:100%;height:100%;object-fit:cover}.ti svg{width:90%}
+.ti span{position:absolute;left:4px;bottom:4px;background:#17171c;color:#fff;font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px}
+.tbb{display:flex;gap:6px}.tbb .btn{flex:1;min-height:40px;padding:0;font-size:20px}
+.tbb .btn:disabled{opacity:.35;cursor:default}
 .thumb{width:110px;height:88px;border-radius:10px;background:var(--tile);display:grid;place-items:center;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:contain}.thumb svg{width:90%}
 .acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
@@ -256,13 +270,12 @@ dialog input:focus,dialog textarea:focus,dialog select:focus{border-color:var(--
   <form id="prodForm" autocomplete="off">
     <h2 id="prodTitle">Add a product</h2>
     <div class="drop" id="drop">
-      <div class="thumb" id="photoThumb"></div>
-      <label>Product photo <small>Your own JPG, PNG or WebP photo. Tap to choose, or drop it here.</small>
-        <input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+      <label>Product photos <small>Add as many as you like. Choose several at once, or drop them here. The first photo is the cover: use ‹ to move a photo earlier.</small>
+        <input id="f-photo" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif">
       </label>
+      <div class="thumbs" id="photoThumbs"></div>
     </div>
     <p class="msg" id="photoMsg"></p>
-    <button type="button" class="btn small ghost" id="clearPhoto" hidden>Remove photo</button>
     <label>Product name <input id="f-title" required maxlength="90" placeholder="e.g. Ceramic table lamp"></label>
     <div class="two">
       <label>Category <small>Pick one or type a new one</small><input id="f-cat" list="catList" required maxlength="30"><datalist id="catList"></datalist></label>
@@ -348,7 +361,12 @@ window.ART = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
-let PUBLISHED = JSON.parse($('store-data').textContent);
+function norm(d){
+  for (const p of d?.products || []) { if (p.image && !p.images) p.images = [p.image]; delete p.image; }
+  return d;
+}
+const okSrc = v => typeof v === 'string' && /^(data:image\/(jpeg|png|webp|gif);base64,|photos\/[\w.-]+$|https:\/\/)/.test(v);
+let PUBLISHED = norm(JSON.parse($('store-data').textContent));
 let D = clone(PUBLISHED);            // what the page shows (published, or the owner's draft)
 let owner = false, dirty = false, artNs = null, undo = null;
 
@@ -384,8 +402,10 @@ const chips = $('chips'), grid = $('grid'), q = $('q'), tiles = $('catGrid');
 const P = () => D.products;
 
 function card(p, i){
-  const pic = p.image
-    ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">${art(p.art, 'hidden')}`
+  const imgs = (p.images || []).filter(okSrc), n = imgs.length;
+  const pic = n ? `<div class="gal" tabindex="0" aria-label="Photos of ${esc(p.title)}">${imgs.map((v, k) =>
+      `<img src="${esc(v)}" alt="${esc(p.title)}${n > 1 ? `, photo ${k + 1} of ${n}` : ''}" loading="lazy">`).join('')}</div>` +
+      (n > 1 ? `<button type="button" class="gp" data-step="-1" aria-label="Previous photo">‹</button><button type="button" class="gp nx" data-step="1" aria-label="Next photo">›</button><span class="gc">1 / ${n}</span>` : '')
     : art(p.art);
   return `<article class="card">
     <div class="pic">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}${pic}
@@ -439,8 +459,8 @@ function renderAll(){
   if (cat !== 'All' && !cats.includes(cat)) cat = 'All';
   $('cats').hidden = !cats.length;
   document.querySelector('#shop .tools').hidden = !P().length;
-  tiles.innerHTML = cats.map(c => { const ps = P().filter(p => p.category === c), f = ps.find(p => p.image);
-    return `<button type="button" data-c="${esc(c)}">${f ? `<img src="${esc(f.image)}" alt="">` : art(ps[0].art)}<span>${esc(c)}</span><small>${ps.length} pick${ps.length>1?'s':''}</small></button>`; }).join('');
+  tiles.innerHTML = cats.map(c => { const ps = P().filter(p => p.category === c), f = ps.find(p => okSrc(p.images?.[0]));
+    return `<button type="button" data-c="${esc(c)}">${f ? `<img src="${esc(f.images[0])}" alt="">` : art(ps[0].art)}<span>${esc(c)}</span><small>${ps.length} pick${ps.length>1?'s':''}</small></button>`; }).join('');
   chips.innerHTML = ['All', ...cats].map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
   render();
 }
@@ -464,6 +484,12 @@ function setCat(c){
 tiles.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setCat(b.dataset.c); $('shop').scrollIntoView(); });
 chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCat(b.dataset.c); });
 q.addEventListener('input', render);
+// Photo galleries on cards: arrows, swipe, and left/right keys
+const slide = (g, dir) => g.scrollBy({ left: dir * g.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+grid.addEventListener('click', e => { const b = e.target.closest('.gp'); if (b) slide(b.parentElement.querySelector('.gal'), +b.dataset.step); });
+grid.addEventListener('keydown', e => { const g = e.target.closest?.('.gal'); if (g && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); slide(g, e.key === 'ArrowRight' ? 1 : -1); } });
+grid.addEventListener('scroll', e => { const g = e.target; if (!g.classList?.contains('gal')) return;
+  const n = g.children.length, c = g.parentElement.querySelector('.gc'); if (c) c.textContent = `${Math.min(n, Math.round(g.scrollLeft / g.clientWidth) + 1)} / ${n}`; }, true);
 grid.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || !owner) return;
   if (b.dataset.add) openProduct(-1);
@@ -490,7 +516,7 @@ const store = {
   del(k){ try { sessionStorage.removeItem(k); } catch {} },
 };
 const draft = {
-  load(){ try { return JSON.parse(localStorage.getItem(DKEY)); } catch { return null; } },
+  load(){ try { return norm(JSON.parse(localStorage.getItem(DKEY))); } catch { return null; } },
   save(){ try { localStorage.setItem(DKEY, JSON.stringify(D)); return true; } catch { return false; } },
   clear(){ try { localStorage.removeItem(DKEY); } catch {} },
 };
@@ -548,7 +574,7 @@ $('undoBtn').addEventListener('click', () => {
 
 // ---------- Product editor ----------
 $('f-art').innerHTML = Object.keys(A).map(k => `<option value="${k}">${k}</option>`).join('');
-let editIdx = -1, photo = '';
+let editIdx = -1, photos = [];
 function openProduct(i){
   editIdx = i; const p = i >= 0 ? P()[i] : null;
   $('prodTitle').textContent = p ? 'Edit product' : 'Add a product';
@@ -556,13 +582,22 @@ function openProduct(i){
   $('f-title').value = p?.title || ''; $('f-cat').value = p?.category || ''; $('f-badge').value = p?.badge || '';
   $('f-blurb').value = p?.blurb || ''; $('f-p1').value = p?.points?.[0] || ''; $('f-p2').value = p?.points?.[1] || '';
   $('f-url').value = p?.url || (p ? link(p) : ''); $('f-art').value = p?.art && A[p.art] ? p.art : 'bottle';
-  photo = p?.image || ''; $('f-photo').value = ''; $('photoMsg').textContent = ''; $('photoMsg').className = 'msg';
+  photos = (p?.images || []).filter(okSrc); $('f-photo').value = ''; $('photoMsg').textContent = ''; $('photoMsg').className = 'msg';
   $('catList').innerHTML = [...new Set(P().map(x => x.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
   checkUrl(); thumb(); $('prodDlg').showModal();
 }
-const thumb = () => { $('photoThumb').innerHTML = photo ? `<img src="${esc(photo)}" alt="">` : art($('f-art').value); $('clearPhoto').hidden = !photo; };
+const thumb = () => {
+  $('photoThumbs').innerHTML = photos.length ? photos.map((v, k) => `<div class="tb"><div class="ti"><img src="${esc(v)}" alt="Photo ${k + 1}">${k ? '' : '<span>Cover</span>'}</div>
+    <div class="tbb"><button type="button" class="btn ghost" data-left="${k}" aria-label="Move photo ${k + 1} earlier"${k ? '' : ' disabled'}>‹</button><button type="button" class="btn ghost" data-rm="${k}" aria-label="Remove photo ${k + 1}">×</button></div></div>`).join('')
+    : `<div class="tb"><div class="ti">${art($('f-art').value)}</div></div>`;
+};
+$('photoThumbs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rm) photos.splice(+b.dataset.rm, 1);
+  else if (b.dataset.left) { const k = +b.dataset.left; [photos[k - 1], photos[k]] = [photos[k], photos[k - 1]]; }
+  thumb();
+});
 $('f-art').addEventListener('change', thumb);
-$('clearPhoto').addEventListener('click', () => { photo = ''; $('f-photo').value = ''; thumb(); });
 
 function checkUrl(){
   const raw = $('f-url').value.trim(), m = $('urlMsg'); m.className = 'msg'; m.textContent = '';
@@ -589,17 +624,22 @@ function shrink(file){
     img.src = src;
   });
 }
-async function takePhoto(file){
-  if (!file) return;
-  const m = $('photoMsg'); m.className = 'msg'; m.textContent = 'Preparing photo…';
-  try { photo = await shrink(file); m.textContent = `Photo ready (${Math.round(photo.length * .75 / 1024)} KB).`; thumb(); }
-  catch { m.className = 'msg bad'; m.textContent = 'This photo couldn’t be opened. Use a JPG or PNG (iPhone HEIC photos need converting first).'; }
+async function takePhotos(list){
+  const files = [...(list || [])]; if (!files.length) return;
+  const m = $('photoMsg'); m.className = 'msg'; let bad = 0;
+  for (let n = 0; n < files.length; n++) {
+    m.textContent = `Preparing photo ${n + 1} of ${files.length}…`;
+    try { photos.push(await shrink(files[n])); thumb(); } catch { bad++; }
+  }
+  $('f-photo').value = '';
+  if (bad) { m.className = 'msg bad'; m.textContent = `${bad} photo${bad > 1 ? 's' : ''} couldn’t be opened. Use JPG or PNG (iPhone HEIC photos need converting first).`; }
+  else m.textContent = `${photos.length} photo${photos.length > 1 ? 's' : ''} on this product.`;
 }
-$('f-photo').addEventListener('change', e => takePhoto(e.target.files[0]));
+$('f-photo').addEventListener('change', e => takePhotos(e.target.files));
 const drop = $('drop');
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); takePhoto(e.dataTransfer.files[0]); });
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); takePhotos(e.dataTransfer.files); });
 
 $('prodForm').addEventListener('submit', e => {
   e.preventDefault();
@@ -608,7 +648,7 @@ $('prodForm').addEventListener('submit', e => {
   const v = k => $('f-' + k).value.trim();
   const p = { title: v('title'), category: v('cat'), art: v('art'), blurb: v('blurb'), points: [v('p1'), v('p2')].filter(Boolean), url: v('url') };
   if (v('badge')) p.badge = v('badge');
-  if (photo) p.image = photo;
+  if (photos.length) p.images = photos.slice();
   if (editIdx >= 0) P()[editIdx] = p; else P().unshift(p);
   $('prodDlg').close(); changed();
   toast(editIdx >= 0 ? 'Product saved. Click Publish to put it live.' : 'Product added. Click Publish to put it live.');
@@ -656,7 +696,7 @@ async function ghStart(){
     const { text } = await ghFile();
     const a = text.indexOf('id="store-data">'), b = text.indexOf('</' + 'script>', a);
     if (a > 0 && b > a) {
-      PUBLISHED = JSON.parse(text.slice(a + 16, b));
+      PUBLISHED = norm(JSON.parse(text.slice(a + 16, b)));
       const d = draft.load();
       D = d && Array.isArray(d.products) && JSON.stringify(d) !== JSON.stringify(PUBLISHED) ? d : clone(PUBLISHED);
       dirty = JSON.stringify(D) !== JSON.stringify(PUBLISHED); renderAll();
@@ -669,6 +709,21 @@ function toB64(str){
   const bytes = new TextEncoder().encode(str); let bin = '';
   for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
   return btoa(bin);
+}
+async function ghPhotos(){
+  if (!key.get()) { $('k-msg').textContent = ''; $('ghDlg').showModal(); throw { code: 'needkey' }; }
+  const list = []; D.products.forEach(p => (p.images || []).forEach((v, k) => { if (v.startsWith('data:')) list.push([p, k]); }));
+  for (let n = 0; n < list.length; n++) {
+    const [p, k] = list[n], b64 = p.images[k].slice(p.images[k].indexOf(',') + 1);
+    $('pubMsg').textContent = `Uploading photo ${n + 1} of ${list.length}…`;
+    const path = 'photos/' + hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(b64))).slice(0, 24) + '.jpg';
+    const r = await fetch(ghApi('/contents/' + path), { method: 'PUT', headers: { ...ghHead(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Add product photo', content: b64 }) });
+    if (r.status === 401 || r.status === 403 || r.status === 404) { key.del(); throw { code: 'badkey' }; }
+    if (!r.ok && r.status !== 422) throw { code: 'gh' };   // 422: this exact photo is already there
+    p.images[k] = path;
+  }
+  if (list.length) { draft.save(); renderAll(); }
 }
 async function ghPublish(html){
   if (!key.get()) { $('k-msg').textContent = ''; $('ghDlg').showModal(); throw { code: 'needkey' }; }
@@ -701,6 +756,7 @@ $('pubBtn').addEventListener('click', async () => {
   if (!artNs || !dirty) return;
   const btn = $('pubBtn'); btn.disabled = true; $('pubMsg').textContent = 'Publishing…';
   try {
+    if (GH) await ghPhotos();
     const src = GH ? (await ghFile()).text : await (await fetch(location.href.split('#')[0], { cache: 'no-store' })).text();
     const part = n => { const a = src.indexOf(MK(n)), b = src.indexOf(MK('/' + n));
       if (a < 0 || b < a || src.indexOf(MK(n), a + 1) >= 0) throw new Error('source'); return src.slice(a, b + MK('/' + n).length); };
