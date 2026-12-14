@@ -226,7 +226,7 @@ dialog input:focus,dialog textarea:focus,dialog select:focus{border-color:var(--
     <span>© <span id="year"></span> <span id="footName">ModNest</span> · <span id="site">modnest.store</span>. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</span>
     <span id="mailWrap">Contact: <span id="mail"></span></span>
   </div>
-  <div hidden><button type="button" class="linkbtn" id="loginLink">Manager login</button></div>
+  <div class="wrap admin"><button type="button" class="linkbtn" id="loginLink">Manager login</button></div>
 </footer>
 
 <div id="ownerBar" hidden>
@@ -277,6 +277,23 @@ dialog input:focus,dialog textarea:focus,dialog select:focus{border-color:var(--
     <p class="msg" id="urlMsg"></p>
     <label>Drawing when there's no photo <select id="f-art"></select></label>
     <div class="acts"><button class="btn ghost" type="submit" value="cancel" formnovalidate>Cancel</button><button class="btn" type="submit" id="f-save">Add product</button></div>
+  </form>
+</dialog>
+
+<dialog id="ghDlg">
+  <form id="ghForm" autocomplete="off">
+    <h2>Connect GitHub (once)</h2>
+    <p class="msg" style="font-size:15px;color:var(--ink)">To publish from your own website, it needs a key from your GitHub account. You only do this once on each device.</p>
+    <ol style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li><a id="ghLink" href="https://github.com/settings/tokens/new" target="_blank" rel="noopener">Open GitHub's key page</a> (sign in if asked).</li>
+      <li>Under <b>Expiration</b>, choose <b>No expiration</b> or a long time.</li>
+      <li>Check that <b>public_repo</b> is ticked, scroll down and click <b>Generate token</b>.</li>
+      <li>Copy the key that starts with <b>ghp_</b> and paste it below.</li>
+    </ol>
+    <label>Your GitHub key <input id="k-key" type="password" required autocomplete="off" spellcheck="false" placeholder="ghp_…"></label>
+    <p class="msg bad" id="k-msg" aria-live="polite"></p>
+    <p class="msg">The key is saved only in this browser. Never share it with anyone.</p>
+    <div class="acts"><button class="btn ghost" type="submit" value="cancel" formnovalidate>Cancel</button><button class="btn" type="submit" id="k-btn">Connect</button></div>
   </form>
 </dialog>
 
@@ -331,7 +348,7 @@ window.ART = {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
-const PUBLISHED = JSON.parse($('store-data').textContent);
+let PUBLISHED = JSON.parse($('store-data').textContent);
 let D = clone(PUBLISHED);            // what the page shows (published, or the owner's draft)
 let owner = false, dirty = false, artNs = null, undo = null;
 
@@ -460,7 +477,7 @@ renderAll();
 
 // ---------- Manager login ----------
 // Only a salted PBKDF2 hash of "email + password" is stored, never the email or password themselves.
-const SALT = '53ea82ee6dc248ae70a4913ba0489882', HASH = '8e58938e1ae0fa064ea5d789eb749fbfd518b88442c24bf97410d964adae1dd2', SKEY = 'modnest-owner', DKEY = 'modnest-draft';
+const SALT = 'b124ebb9491a96f7bdd11f2b505c2531', HASH = '27d62fbe8bd44e36f649cb194dc96e310d66dc7613ff6bc7c075a89afed6c0f5', SKEY = 'modnest-owner', DKEY = 'modnest-draft';
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function check(mail, pass){
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(mail.trim().toLowerCase() + '\n' + pass), 'PBKDF2', false, ['deriveBits']);
@@ -502,17 +519,17 @@ function enterOwner(){
   if (d && Array.isArray(d.products) && JSON.stringify(d) !== JSON.stringify(PUBLISHED)) { D = d; dirty = true; }
   renderAll(); bar();
   $('pubMsg').textContent = 'Connecting…';
+  if (GH) { ghStart(); return; }
   const use = window.claude?.use ? window.claude.use('artifact') : Promise.resolve(null);
   Promise.resolve(use).then(ns => { artNs = ns; bar(); }, () => { artNs = null; bar(); });
 }
 $('logout').addEventListener('click', () => { store.del(SKEY); location.reload(); });
-if (store.get(SKEY) === HASH) enterOwner();
 
 function changed(){ dirty = JSON.stringify(D) !== JSON.stringify(PUBLISHED); if (!draft.save()) toast('This browser is out of space for photos. Publish now so nothing is lost.'); else if (!dirty) draft.clear(); renderAll(); bar(); }
 function bar(){
   $('pubBtn').disabled = !dirty || !artNs;
   $('discard').hidden = !dirty;
-  $('pubMsg').textContent = !artNs ? (artNs === null ? 'To publish, open this page on claude.ai while signed in.' : 'Connecting…')
+  $('pubMsg').textContent = !artNs ? (artNs === null ? (GH ? 'Couldn’t reach GitHub. Check your internet and sign in again.' : 'To publish, open this page on claude.ai while signed in.') : 'Connecting…')
     : dirty ? 'You have unpublished changes.' : 'Everything is published.';
 }
 $('discard').addEventListener('click', () => { D = clone(PUBLISHED); draft.clear(); changed(); toast('Changes discarded.'); });
@@ -617,6 +634,66 @@ $('setForm').addEventListener('submit', e => {
   $('setDlg').close();
 });
 
+// ---------- GitHub website mode ----------
+// On username.github.io/repo the page saves itself to GitHub with the owner's own key, kept only in their browser.
+const GH = (() => { const m = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i);
+  return m ? { owner: m[1], repo: location.pathname.split('/').filter(Boolean)[0] || m[1] + '.github.io' } : null; })();
+const KKEY = 'modnest-github-key';
+const key = { get(){ try { return localStorage.getItem(KKEY) || ''; } catch { return ''; } }, set(v){ try { localStorage.setItem(KKEY, v); } catch {} }, del(){ try { localStorage.removeItem(KKEY); } catch {} } };
+const ghApi = path => `https://api.github.com/repos/${GH.owner}/${GH.repo}${path}`;
+const ghHead = (raw) => { const h = { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json' }; const k = key.get(); if (k) h.Authorization = 'Bearer ' + k; return h; };
+async function ghFile(){
+  const meta = await fetch(ghApi('/contents/index.html'), { headers: ghHead(), cache: 'no-store' });
+  if (meta.status === 401) { key.del(); throw { code: 'badkey' }; }
+  if (!meta.ok) throw { code: 'gh' };
+  const { sha } = await meta.json();
+  const raw = await fetch(ghApi('/contents/index.html'), { headers: ghHead(true), cache: 'no-store' });
+  if (!raw.ok) throw { code: 'gh' };
+  return { sha, text: await raw.text() };
+}
+async function ghStart(){
+  try {
+    const { text } = await ghFile();
+    const a = text.indexOf('id="store-data">'), b = text.indexOf('</' + 'script>', a);
+    if (a > 0 && b > a) {
+      PUBLISHED = JSON.parse(text.slice(a + 16, b));
+      const d = draft.load();
+      D = d && Array.isArray(d.products) && JSON.stringify(d) !== JSON.stringify(PUBLISHED) ? d : clone(PUBLISHED);
+      dirty = JSON.stringify(D) !== JSON.stringify(PUBLISHED); renderAll();
+    }
+    artNs = { publish: ghPublish };
+  } catch { artNs = null; }
+  bar();
+}
+function toB64(str){
+  const bytes = new TextEncoder().encode(str); let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+async function ghPublish(html){
+  if (!key.get()) { $('k-msg').textContent = ''; $('ghDlg').showModal(); throw { code: 'needkey' }; }
+  const { sha } = await ghFile();
+  const r = await fetch(ghApi('/contents/index.html'), { method: 'PUT', headers: { ...ghHead(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message: 'Update store from the manager', content: toB64(html), sha }) });
+  if (r.status === 401 || r.status === 403 || r.status === 404) { key.del(); throw { code: 'badkey' }; }
+  if (r.status === 409) throw { code: 'conflict' };
+  if (!r.ok) throw { code: 'gh' };
+}
+$('ghForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (e.submitter?.value === 'cancel') { $('ghDlg').close(); return; }
+  const v = $('k-key').value.trim(), m = $('k-msg'), btn = $('k-btn');
+  btn.disabled = true; m.textContent = 'Checking…';
+  try {
+    const r = await fetch(ghApi(''), { headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + v } });
+    const j = r.ok ? await r.json() : null;
+    if (j?.permissions?.push) { key.set(v); $('k-key').value = ''; $('ghDlg').close(); toast('GitHub connected. Click Publish.'); }
+    else m.textContent = 'That key doesn’t work for this website. Check you copied all of it, and that you ticked public_repo.';
+  } catch { m.textContent = 'Couldn’t reach GitHub. Check your internet and try again.'; }
+  btn.disabled = false;
+});
+if (GH) $('ghLink').href = 'https://github.com/settings/tokens/new?scopes=public_repo&description=' + encodeURIComponent('ModNest store manager');
+
 // ---------- Publish ----------
 // The page rebuilds itself from its own marked sections, with the new store data in place of the old.
 const MK = n => '<!' + '--modnest:' + n + '--' + '>';
@@ -624,7 +701,7 @@ $('pubBtn').addEventListener('click', async () => {
   if (!artNs || !dirty) return;
   const btn = $('pubBtn'); btn.disabled = true; $('pubMsg').textContent = 'Publishing…';
   try {
-    const src = await (await fetch(location.href.split('#')[0], { cache: 'no-store' })).text();
+    const src = GH ? (await ghFile()).text : await (await fetch(location.href.split('#')[0], { cache: 'no-store' })).text();
     const part = n => { const a = src.indexOf(MK(n)), b = src.indexOf(MK('/' + n));
       if (a < 0 || b < a || src.indexOf(MK(n), a + 1) >= 0) throw new Error('source'); return src.slice(a, b + MK('/' + n).length); };
     const head = part('head'), body = part('body'), data = part('data');
@@ -632,15 +709,21 @@ $('pubBtn').addEventListener('click', async () => {
     const fresh = MK('data') + '<script type="application/json" id="store-data">' + json + '</' + 'script>' + MK('/data');
     const html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n' + head + '\n</head>\n<body>\n' + body.replace(data, () => fresh) + '\n</body>\n</html>\n';
     await artNs.publish(html);
-    draft.clear(); dirty = false; $('pubMsg').textContent = 'Published. Reloading…';
+    draft.clear(); dirty = false;
+    if (GH) { PUBLISHED = clone(D); bar(); $('pubMsg').textContent = 'Published. Your website shows it in 1–2 minutes.'; }
+    else $('pubMsg').textContent = 'Published. Reloading…';
   } catch (err) {
     const c = err?.code || err?.name || err?.message || '';
-    $('pubMsg').textContent = /not_writer|not_granted/.test(c) ? 'Only the owner of this page can publish. Open it on claude.ai while signed in.'
+    $('pubMsg').textContent = c === 'needkey' ? 'Connect GitHub to publish.'
+      : c === 'badkey' ? 'GitHub didn’t accept your key. Click Publish to enter a new one.'
+      : /not_writer|not_granted/.test(c) ? 'Only the owner of this page can publish. Open it on claude.ai while signed in.'
       : /conflict/.test(c) ? 'The store changed somewhere else. Reload the page, sign in, and publish again.'
       : 'Publishing didn’t work. Your changes are kept in this browser: try again in a moment.';
     btn.disabled = false;
   }
 });
+
+if (store.get(SKEY) === HASH) enterOwner();
 }
 </script>
 <!--modnest:/body-->
