@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--modnest:head-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ModNest</title>
+<meta name="claude:search" content="An Amazon affiliate storefront covering every category, with a sunny yellow illustrated shelf of products, shop-by-category tiles, a searchable product grid with category filters, and View on Amazon buttons. Each product card has a photo or illustration, a short write-up and buying tips, and a contact section lists email and social links. The owner signs in at the bottom to add, edit and publish products. Also called an affiliate shop, product recommendation site or curated gift guide.">
+<meta name="description" content="Hand-picked products worth buying, with honest buying tips. Every pick is available on Amazon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15161b);--ink:light-dark(#17171c,#f3f1ea);--soft:light-dark(#55565f,#b9b8b2);
+--sun:light-dark(#ffd23f,#3a2f0c);--sunink:light-dark(#17171c,#ffe68a);
+--card:light-dark(#ffffff,#1e2027);--line:light-dark(#e6e4dc,#2d2f38);
+--blue:light-dark(#2448e8,#7d97ff);--bluebg:light-dark(#2448e8,#3d5cff);
+--tile:light-dark(#f4f1e6,#252731);--wood:light-dark(#b06a2c,#7a4a22);--woodtop:light-dark(#cf8746,#94592a);--wall:light-dark(#ffd23f,#2b2410)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5.2vw,54px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,40px);font-weight:800}
+h3{font-size:19px;font-weight:800;line-height:1.2}
+a{color:var(--blue)}
+img,svg{max-width:100%;display:block}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+header{position:sticky;top:0;z-index:5;background:var(--sun);color:var(--sunink);border-bottom:1px solid color-mix(in srgb,var(--sunink) 15%,transparent)}
+header .wrap{display:flex;align-items:center;gap:16px;min-height:60px;flex-wrap:wrap}
+.logo{font:800 22px Archivo,sans-serif;color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo svg{width:28px;height:28px}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:inherit;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px}
+nav a:hover{background:color-mix(in srgb,var(--sunink) 10%,transparent)}
+
+.hero{background:var(--sun);color:var(--sunink);padding-top:clamp(20px,3vw,40px);padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero .copy{padding-bottom:clamp(28px,4vw,64px)}
+.hero p{font-size:18px;max-width:34em;margin:18px 0 26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:10px;background:var(--bluebg);color:#fff;font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.shelf{width:100%;height:auto}
+
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:22px 0 26px}
+.search{flex:1 1 260px;position:relative}
+.search input{width:100%;min-height:46px;font-size:16px;padding:0 14px 0 42px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.search input:focus{border-color:var(--blue);outline:none}
+.search svg{position:absolute;left:13px;top:50%;translate:0 -50%;width:18px;height:18px;color:var(--soft)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.scroll{overflow-x:auto}
+.tools .chips{flex:1 1 100%;flex-wrap:nowrap;padding-bottom:4px}
+.chips button{flex:none}
+#cats{padding-bottom:0}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr));gap:12px;margin-top:22px}
+.cats button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 10px 12px;border-radius:14px;border:2px solid transparent;background:var(--tile);color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.cats button:hover{border-color:var(--ink)}
+.cats svg{width:86px;height:69px}
+.cats small{font-weight:400;color:var(--soft);font-size:13px}
+.count{color:var(--soft);font-size:14px;margin:0 0 14px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pic{position:relative;background:var(--tile);aspect-ratio:5/4;display:grid;place-items:center}
+.pic svg{width:78%;height:78%}
+.pic img{width:90%;height:90%;object-fit:contain;border-radius:8px}
+.badge{position:absolute;top:12px;left:12px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:600;padding:4px 10px;border-radius:999px}
+.body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cat{font-size:13px;font-weight:600;color:var(--blue)}
+.body p{margin:0;color:var(--soft)}
+.body ul{margin:0;padding-left:18px;font-size:15px}
+.body .btn{margin-top:auto}
+.note{font-size:13px;color:var(--soft);text-align:center;margin:0}
+.empty{padding:40px;text-align:center;color:var(--soft);border:2px dashed var(--line);border-radius:16px}
+
+.how{background:var(--tile)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:28px;margin-top:28px}
+.steps div{border-top:3px solid var(--ink);padding-top:16px}
+.steps p{margin:8px 0 0;color:var(--soft)}
+
+
+.disc{background:var(--ink);color:var(--bg)}
+.disc .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px}
+.disc p{margin:0 0 12px}
+.disc a{color:inherit}
+
+.admin{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.admin a{color:var(--soft);font-size:13px;display:inline-flex;align-items:center;min-height:44px}
+footer{padding-block:28px;font-size:14px;color:var(--soft)}
+footer .wrap{display:flex;gap:16px 28px;flex-wrap:wrap;justify-content:space-between}
+.sample{font-size:13px;color:var(--soft);margin:8px 0 0}
+
+
+.btn.small{min-height:44px;padding:0 14px;font-size:14px}
+.cats img{width:86px;height:69px;object-fit:contain;border-radius:6px}
+.linkbtn{background:none;border:0;padding:0;color:var(--soft);font:13px Inter,sans-serif;text-decoration:underline;min-height:44px;cursor:pointer}
+#contact h2+p{margin:10px 0 0;color:var(--soft);max-width:40em}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:24px}
+.ci{display:flex;gap:14px;align-items:center;padding:16px;border-radius:14px;background:var(--tile);color:var(--ink);text-decoration:none;border:2px solid transparent;min-height:72px}
+.ci:hover{border-color:var(--ink)}
+.ci svg{width:40px;height:40px;flex:none;padding:9px;border-radius:50%;background:var(--sun);color:var(--sunink)}
+.ci b{display:block;font-size:14px;color:var(--soft);font-weight:500}
+.ci span{display:block;font-weight:600;overflow-wrap:anywhere}
+#ownerBar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#17171c;color:#fff;padding:10px max(5vw,16px);box-shadow:0 -6px 24px rgb(0 0 0/.18)}
+#ownerBar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#ownerBar b{font-family:Archivo,sans-serif;font-size:17px;margin-right:4px}
+#ownerBar .msg{color:#c9c8c2;margin-right:auto;font-size:14px}
+#ownerBar .ghost{color:#fff}
+#pubBtn{background:#ff5a36}
+#pubBtn:disabled{opacity:.45;cursor:default;filter:none}
+body.owner{padding-bottom:120px}
+.own{position:absolute;right:10px;top:10px;display:flex;gap:6px}
+.ghost2{background:#fff;color:#17171c;box-shadow:inset 0 0 0 1px #d8d6cc}
+.addcard{border:2px dashed var(--line);border-radius:16px;background:var(--tile);color:var(--ink);font:600 17px Inter,sans-serif;min-height:280px;display:grid;place-content:center;justify-items:center;gap:4px;cursor:pointer}
+.addcard span{font-size:48px;line-height:1;color:var(--blue)}
+.addcard:hover{border-color:var(--blue)}
+dialog{border:0;border-radius:18px;padding:0;width:min(580px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(10 10 14/.55)}
+dialog form{padding:22px;display:grid;gap:14px}
+dialog h2{font-size:26px}
+dialog label{display:grid;gap:6px;font-weight:600;font-size:15px}
+dialog small,.msg{font-weight:400;color:var(--soft);font-size:13px;margin:0}
+.msg.bad{color:light-dark(#c62d12,#ff8a70)}
+dialog input,dialog textarea,dialog select{width:100%;font:16px Inter,sans-serif;padding:10px 12px;min-height:46px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+dialog textarea{min-height:90px;resize:vertical}
+dialog input:focus,dialog textarea:focus,dialog select:focus{border-color:var(--blue);outline:none}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.drop{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border:2px dashed var(--line);border-radius:14px}
+.drop.over{border-color:var(--blue)}
+.thumb{width:110px;height:88px;border-radius:10px;background:var(--tile);display:grid;place-items:center;overflow:hidden}
+.thumb img{width:100%;height:100%;object-fit:contain}.thumb svg{width:90%}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.acts .ghost{color:var(--ink)}
+#toast{position:fixed;left:50%;translate:-50% 0;bottom:96px;z-index:30;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 16px;display:flex;gap:12px;align-items:center;max-width:calc(100% - 24px);box-shadow:0 8px 28px rgb(0 0 0/.25)}
+#toast[hidden]{display:none}
+#toast button{background:transparent;color:inherit;border:0;font:600 15px Inter,sans-serif;text-decoration:underline;min-height:44px;padding:0 10px;cursor:pointer}
+@media(max-width:820px){.hero .wrap,.disc .wrap{grid-template-columns:minmax(0,1fr)}.hero .copy{padding-bottom:0}}
+</style>
+<!--modnest:/head-->
+</head>
+<body>
+<!--modnest:body-->
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="20" width="26" height="5" rx="1.5" fill="currentColor"/><rect x="6" y="8" width="6" height="12" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="5" height="15" rx="1.5" fill="currentColor" opacity=".6"/><circle cx="24.5" cy="15" r="4.5" fill="currentColor"/></svg><span id="storeName">ModNest</span></a>
+    <nav><a href="#cats">Categories</a><a href="#shop">Shop</a><a href="#how">How we pick</a><a href="#contact" id="navContact">Contact</a><a href="#disclosure">Disclosure</a></nav>
+  </div>
+</header>
+
+<main id="top">
+<section class="band hero">
+  <div class="wrap">
+    <div class="copy">
+      <h1>Good finds in every category, chosen with care</h1>
+      <p>Electronics, home, fashion, beauty, books, toys, pets and more. Each pick comes with tips on what to look for, and all of them are available on Amazon.</p>
+      <div class="cta"><a class="btn" href="#shop">Browse the picks</a><a class="btn ghost" href="#how">How we pick</a></div>
+    </div>
+    <svg class="shelf" id="shelf" viewBox="0 0 600 420" role="img" aria-label="Two wooden shelves holding a lamp, books, a kettle, headphones, a trainer, toy blocks, a plant and a backpack"></svg>
+  </div>
+</section>
+
+<section class="band" id="cats">
+  <div class="wrap">
+    <h2>Shop by category</h2>
+    <div class="cats" id="catGrid"></div>
+  </div>
+</section>
+
+<section class="band" id="shop">
+  <div class="wrap">
+    <h2>Shop the picks</h2>
+    <p class="sample" id="sampleNote">Sample products: sign in with Manager login at the bottom of the page to add your own.</p>
+    <div class="tools">
+      <label class="search"><span hidden>Search products</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="q" type="search" placeholder="Search products" autocomplete="off"></label>
+      <div class="chips scroll" id="chips" role="group" aria-label="Filter by category"></div>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section class="band how" id="how">
+  <div class="wrap">
+    <h2>How we pick</h2>
+    <div class="steps">
+      <div><h3>We start with the job</h3><p>From gadgets to pet bowls, each pick answers one everyday need, so you can skip the endless scrolling.</p></div>
+      <div><h3>We tell you what matters</h3><p>Every card lists the features worth checking, so you can compare any listing yourself.</p></div>
+      <div><h3>You buy on Amazon</h3><p>Prices, delivery and returns are handled by Amazon. Check the live price there before you buy.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="contact">
+  <div class="wrap">
+    <h2>Contact us</h2>
+    <p>Questions about a product, or a suggestion for something we should feature? Get in touch.</p>
+    <div class="clist" id="clist"></div>
+  </div>
+</section>
+
+<section class="band disc" id="disclosure">
+  <div class="wrap">
+    <h2>Affiliate disclosure</h2>
+    <div>
+      <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong></p>
+      <p>When you buy through a link on this site, we may earn a small commission at no extra cost to you. It helps keep the site running and never changes which products we recommend.</p>
+      <p>Product prices and availability are accurate as of the date and time shown on Amazon and are subject to change. Any price and availability information displayed on Amazon at the time of purchase will apply.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <span>© <span id="year"></span> <span id="footName">ModNest</span> · <span id="site">modnest.store</span>. Amazon and the Amazon logo are trademarks of Amazon.com, Inc. or its affiliates.</span>
+    <span id="mailWrap">Contact: <span id="mail"></span></span>
+  </div>
+  <div hidden><button type="button" class="linkbtn" id="loginLink">Manager login</button></div>
+</footer>
+
+<div id="ownerBar" hidden>
+  <div class="wrap">
+    <b>Manager</b>
+    <span class="msg" id="pubMsg" aria-live="polite"></span>
+    <button type="button" class="btn small ghost" id="removeSamples">Remove samples</button>
+    <button type="button" class="btn small ghost" id="openSettings">Store settings</button>
+    <button type="button" class="btn small ghost" id="discard" hidden>Discard changes</button>
+    <button type="button" class="btn small" id="pubBtn" disabled>Publish</button>
+    <button type="button" class="btn small ghost" id="logout">Log out</button>
+  </div>
+</div>
+<div id="toast" role="status" hidden><span></span><button type="button" id="undoBtn">Undo</button></div>
+
+<dialog id="loginDlg">
+  <form id="loginForm">
+    <h2>Manager login</h2>
+    <label>Email <input id="l-mail" type="email" autocomplete="username" required></label>
+    <label>Password <input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <p class="msg bad" id="l-msg" aria-live="polite"></p>
+    <div class="acts"><button class="btn ghost" type="submit" value="cancel" formnovalidate>Cancel</button><button class="btn" type="submit" id="l-btn">Sign in</button></div>
+  </form>
+</dialog>
+
+<dialog id="prodDlg">
+  <form id="prodForm" autocomplete="off">
+    <h2 id="prodTitle">Add a product</h2>
+    <div class="drop" id="drop">
+      <div class="thumb" id="photoThumb"></div>
+      <label>Product photo <small>Your own JPG, PNG or WebP photo. Tap to choose, or drop it here.</small>
+        <input id="f-photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif">
+      </label>
+    </div>
+    <p class="msg" id="photoMsg"></p>
+    <button type="button" class="btn small ghost" id="clearPhoto" hidden>Remove photo</button>
+    <label>Product name <input id="f-title" required maxlength="90" placeholder="e.g. Ceramic table lamp"></label>
+    <div class="two">
+      <label>Category <small>Pick one or type a new one</small><input id="f-cat" list="catList" required maxlength="30"><datalist id="catList"></datalist></label>
+      <label>Badge <small>Optional, e.g. Top pick</small><input id="f-badge" maxlength="24"></label>
+    </div>
+    <label>Description <textarea id="f-blurb" required maxlength="400" placeholder="Why you recommend it, in a sentence or two"></textarea></label>
+    <div class="two">
+      <label>Tip 1 <small>Optional</small><input id="f-p1" maxlength="80"></label>
+      <label>Tip 2 <small>Optional</small><input id="f-p2" maxlength="80"></label>
+    </div>
+    <label>Your Amazon link <small>Paste the link from the SiteStripe bar on Amazon</small><input id="f-url" type="url" required placeholder="https://amzn.to/…"></label>
+    <p class="msg" id="urlMsg"></p>
+    <label>Drawing when there's no photo <select id="f-art"></select></label>
+    <div class="acts"><button class="btn ghost" type="submit" value="cancel" formnovalidate>Cancel</button><button class="btn" type="submit" id="f-save">Add product</button></div>
+  </form>
+</dialog>
+
+<dialog id="setDlg">
+  <form id="setForm" autocomplete="off">
+    <h2>Store settings</h2>
+    <div class="two">
+      <label>Store name <input id="s-name" maxlength="40"></label>
+      <label>Website <input id="s-site" maxlength="60"></label>
+      <label>Amazon tracking ID <input id="s-tag" maxlength="40" placeholder="yourname-21"></label>
+      <label>Amazon store <select id="s-dom"></select></label>
+    </div>
+    <h2 style="font-size:20px;margin-top:6px">Contact details</h2>
+    <p class="msg">Fill in only what you want customers to see. Empty ones are hidden.</p>
+    <div class="two">
+      <label>Email <input id="s-mail" type="email" maxlength="80" placeholder="you@example.com"></label>
+      <label>Phone <input id="s-phone" type="tel" maxlength="24"></label>
+      <label>Instagram <small>Username or link</small><input id="s-ig" maxlength="100" placeholder="@modnest"></label>
+      <label>Facebook <small>Page name or link</small><input id="s-fb" maxlength="100"></label>
+      <label>YouTube <small>Channel name or link</small><input id="s-yt" maxlength="100"></label>
+    </div>
+    <div class="acts"><button class="btn ghost" type="submit" value="cancel" formnovalidate>Cancel</button><button class="btn" type="submit">Save</button></div>
+  </form>
+</dialog>
+
+<!--modnest:data--><script type="application/json" id="store-data">{"store":{"name":"ModNest","website":"modnest.store","amazonTag":"modneststore-21","amazonDomain":"www.amazon.in","contactEmail":"thaneshjadhav25@gmail.com","whatsapp":"","phone":"","instagram":"https://www.instagram.com/modnest.store?jplx=ZnJweGZ0MzFpczM1&utm_source=qr","facebook":"","youtube":""},"products":[]}</script><!--modnest:/data-->
+<script>
+window.ART = {
+  kettle:`<ellipse cx="100" cy="146" rx="62" ry="7" fill="#000" opacity=".12"/><path d="M66 112C40 112 30 84 20 60" stroke="#8b96a3" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="54" y="126" width="92" height="16" rx="5" fill="#2a2b31"/><path d="M62 126 70 62Q100 50 130 62l8 64Z" fill="#d5dbe2"/><path d="M116 58Q124 59 130 62l8 64h-14Z" fill="#a3adb9"/><path d="M74 70 70 118" stroke="#fff" stroke-width="4" opacity=".7" stroke-linecap="round"/><path d="M134 72c30 0 30 44 2 44" stroke="#2a2b31" stroke-width="9" fill="none"/><rect x="86" y="46" width="28" height="9" rx="4" fill="#2a2b31"/>`,
+  pan:`<ellipse cx="96" cy="138" rx="70" ry="9" fill="#000" opacity=".12"/><path d="M150 96h40a7 7 0 0 1 0 14h-40Z" fill="#2c2c30"/><ellipse cx="90" cy="104" rx="66" ry="30" fill="#2c2c30"/><ellipse cx="90" cy="100" rx="58" ry="23" fill="#44454b"/><ellipse cx="90" cy="102" rx="50" ry="18" fill="#37383d"/><path d="M48 94q20-12 56-12" stroke="#6c6d74" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  headphones:`<ellipse cx="100" cy="146" rx="60" ry="7" fill="#000" opacity=".12"/><path d="M48 100V82a52 52 0 0 1 104 0v18" stroke="#2a2b31" stroke-width="11" fill="none" stroke-linecap="round"/><rect x="34" y="90" width="34" height="50" rx="14" fill="#2448e8"/><rect x="132" y="90" width="34" height="50" rx="14" fill="#2448e8"/><rect x="150" y="90" width="16" height="50" rx="8" fill="#1631a8"/><rect x="52" y="90" width="16" height="50" rx="8" fill="#1631a8"/><path d="M40 100v28" stroke="#7d97ff" stroke-width="4" stroke-linecap="round"/>`,
+  keyboard:`<ellipse cx="100" cy="134" rx="84" ry="8" fill="#000" opacity=".12"/><path d="M24 70h152l8 56H16Z" fill="#e9e6dc"/><path d="M16 126h168v8H16Z" fill="#b9b5a6"/>${[0,1,2,3].map(r=>[...Array(10)].map((_,c)=>`<rect x="${30+c*14.6-r*1.6+(r*1)}" y="${77+r*12}" width="11" height="9" rx="2" fill="${(r==0&&c==0)||(r==3&&c>7)?'#ff5a36':'#3a3b42'}"/>`).join('')).join('')}`,
+  speaker:`<ellipse cx="100" cy="146" rx="62" ry="7" fill="#000" opacity=".12"/><rect x="40" y="62" width="120" height="80" rx="36" fill="#ff5a36"/><rect x="120" y="62" width="40" height="80" rx="20" fill="#d43d1c"/><circle cx="78" cy="102" r="22" fill="#2a2b31"/><circle cx="78" cy="102" r="9" fill="#55565f"/><circle cx="128" cy="102" r="14" fill="#2a2b31"/><path d="M56 74q10-6 24-6" stroke="#fff" stroke-width="4" opacity=".55" fill="none" stroke-linecap="round"/>`,
+  lamp:`<path d="M114 52 78 146h86Z" fill="#fff6c8" opacity=".55"/><ellipse cx="94" cy="146" rx="48" ry="7" fill="#000" opacity=".12"/><rect x="62" y="134" width="64" height="12" rx="5" fill="#2a2b31"/><path d="M94 134 70 84l46-40" stroke="#2a2b31" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M100 30l34 18-14 24-34-18Z" fill="#2448e8"/><path d="M120 72l14-24 6 4-14 24Z" fill="#1631a8"/><ellipse cx="127" cy="66" rx="9" ry="5" transform="rotate(30 127 66)" fill="#fff3b0"/>`,
+  planter:`<ellipse cx="100" cy="148" rx="52" ry="7" fill="#000" opacity=".12"/><path d="M98 98C80 70 60 66 44 72c14 4 34 12 50 30Z" fill="#2f9e57"/><path d="M102 98c6-34 26-48 46-50-8 12-22 30-42 54Z" fill="#43b86a"/><path d="M100 100C96 66 100 40 112 22c2 26-2 54-8 80Z" fill="#268048"/><path d="M60 98h80l-10 50H70Z" fill="#f4f1e6"/><path d="M114 98h26l-10 50h-18Z" fill="#d8d2bf"/><rect x="56" y="92" width="88" height="10" rx="4" fill="#ffffff"/><rect x="92" y="114" width="16" height="22" rx="3" fill="#7d97ff" opacity=".6"/>`,
+  mat:`<ellipse cx="100" cy="142" rx="74" ry="8" fill="#000" opacity=".12"/><rect x="40" y="76" width="122" height="60" rx="4" fill="#0fa3a3"/><rect x="40" y="76" width="122" height="20" fill="#3fc6c6"/><ellipse cx="40" cy="106" rx="16" ry="30" fill="#0b8585"/><path d="M40 82a10 24 0 1 0 0.1 0" stroke="#5fd6d6" stroke-width="3" fill="none"/><path d="M40 92a5 14 0 1 0 .1 0" stroke="#5fd6d6" stroke-width="3" fill="none"/><path d="M76 72v68M126 72v68" stroke="#2a2b31" stroke-width="5"/>`,
+  bottle:`<ellipse cx="100" cy="150" rx="34" ry="6" fill="#000" opacity=".12"/><rect x="74" y="46" width="52" height="102" rx="16" fill="#ff5a36"/><rect x="108" y="46" width="18" height="102" rx="9" fill="#d43d1c"/><rect x="82" y="22" width="36" height="28" rx="7" fill="#2a2b31"/><path d="M90 22a10 10 0 0 1 20 0" stroke="#2a2b31" stroke-width="6" fill="none"/><path d="M84 64v62" stroke="#fff" stroke-width="5" opacity=".55" stroke-linecap="round"/>`,
+  watch:`<ellipse cx="100" cy="148" rx="40" ry="6" fill="#000" opacity=".12"/><rect x="80" y="14" width="40" height="132" rx="14" fill="#2a2b31"/><rect x="144" y="70" width="6" height="18" rx="3" fill="#55565f"/><rect x="60" y="44" width="84" height="72" rx="22" fill="#44454b"/><rect x="68" y="52" width="68" height="56" rx="16" fill="#0e1116"/><path d="M80 84h10l6-14 8 24 6-14h14" stroke="#ff5a36" stroke-width="4" fill="none" stroke-linejoin="round" stroke-linecap="round"/><path d="M74 58q8-4 20-4" stroke="#fff" opacity=".35" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  tee:`<ellipse cx="100" cy="150" rx="60" ry="6" fill="#000" opacity=".12"/><path d="M72 28 40 42 22 78l26 10 8-14v72h88V74l8 14 26-10-18-36-32-14q-28 22-56 0Z" fill="#2448e8"/><path d="M128 28l32 14 18 36-26 10-8-14v72h-18Z" fill="#1631a8"/><path d="M76 30q24 18 48 0" stroke="#7d97ff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M64 80v52" stroke="#7d97ff" stroke-width="4" opacity=".6" stroke-linecap="round"/>`,
+  shoe:`<ellipse cx="100" cy="138" rx="84" ry="7" fill="#000" opacity=".12"/><path d="M26 118l4-34q12-16 34-12l28-14q12 16 30 24l44 16q16 6 14 20Z" fill="#ff5a36"/><path d="M122 82l44 16q16 6 14 20h-34Z" fill="#d43d1c"/><path d="M70 72l10 14M84 66l10 14M98 62l8 12" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="20" y="114" width="164" height="16" rx="8" fill="#ffffff"/><path d="M28 130h148" stroke="#b9b5a6" stroke-width="4" stroke-linecap="round"/><path d="M40 98h32" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/>`,
+  jar:`<ellipse cx="104" cy="148" rx="66" ry="6" fill="#000" opacity=".12"/><rect x="128" y="70" width="40" height="76" rx="10" fill="#c97b3d"/><rect x="152" y="70" width="16" height="76" rx="8" fill="#a8602a"/><rect x="138" y="46" width="20" height="26" rx="4" fill="#2a2b31"/><ellipse cx="148" cy="42" rx="11" ry="9" fill="#2a2b31"/><rect x="36" y="96" width="82" height="50" rx="12" fill="#f6b8c4"/><rect x="96" y="96" width="22" height="50" rx="11" fill="#e293a3"/><rect x="32" y="82" width="90" height="20" rx="6" fill="#ffffff"/><rect x="50" y="112" width="44" height="18" rx="3" fill="#fff" opacity=".85"/><path d="M134 82v50" stroke="#fff" stroke-width="4" opacity=".4" stroke-linecap="round"/>`,
+  books:`<ellipse cx="100" cy="148" rx="72" ry="6" fill="#000" opacity=".12"/><rect x="40" y="118" width="124" height="28" rx="3" fill="#2448e8"/><rect x="154" y="121" width="8" height="22" fill="#fff"/><rect x="50" y="90" width="112" height="28" rx="3" fill="#ff5a36"/><rect x="152" y="93" width="8" height="22" fill="#fff"/><rect x="36" y="62" width="116" height="28" rx="3" fill="#2f6b4f"/><rect x="142" y="65" width="8" height="22" fill="#fff"/><rect x="62" y="36" width="80" height="26" rx="3" fill="#ffd23f"/><rect x="132" y="39" width="8" height="20" fill="#fff"/><path d="M54 132h70M64 104h60M50 76h60" stroke="#fff" stroke-width="3" opacity=".55" stroke-linecap="round"/>`,
+  blocks:`<ellipse cx="108" cy="148" rx="80" ry="6" fill="#000" opacity=".12"/><rect x="34" y="98" width="48" height="48" rx="6" fill="#ff5a36"/><rect x="68" y="98" width="14" height="48" rx="6" fill="#d43d1c"/><rect x="86" y="98" width="48" height="48" rx="6" fill="#2448e8"/><rect x="120" y="98" width="14" height="48" rx="6" fill="#1631a8"/><rect x="60" y="48" width="48" height="48" rx="6" fill="#ffd23f"/><rect x="94" y="48" width="14" height="48" rx="6" fill="#e0b020"/><path d="M138 146l24-46 24 46Z" fill="#0fa3a3"/><path d="M162 100l24 46h-16Z" fill="#0b8585"/><path d="M42 106h20M68 56h20M94 106h20" stroke="#fff" stroke-width="4" opacity=".55" stroke-linecap="round"/>`,
+  bowl:`<ellipse cx="100" cy="146" rx="70" ry="7" fill="#000" opacity=".12"/><path d="M36 98h128l-16 46H52Z" fill="#0fa3a3"/><path d="M134 98h30l-16 46h-24Z" fill="#0b8585"/><ellipse cx="100" cy="98" rx="64" ry="15" fill="#3fc6c6"/><ellipse cx="100" cy="98" rx="52" ry="10" fill="#b06a2c"/><circle cx="84" cy="96" r="4" fill="#8a4f1e"/><circle cx="104" cy="99" r="4" fill="#8a4f1e"/><circle cx="118" cy="95" r="4" fill="#8a4f1e"/><circle cx="96" cy="128" r="7" fill="#fff" opacity=".8"/><circle cx="86" cy="118" r="3.5" fill="#fff" opacity=".8"/><circle cx="96" cy="114" r="3.5" fill="#fff" opacity=".8"/><circle cx="106" cy="118" r="3.5" fill="#fff" opacity=".8"/>`,
+  notebook:`<ellipse cx="104" cy="150" rx="66" ry="6" fill="#000" opacity=".12"/><rect x="44" y="22" width="92" height="124" rx="6" fill="#2a2b31"/><rect x="48" y="26" width="84" height="116" rx="4" fill="#3a3b42"/><rect x="116" y="22" width="7" height="124" fill="#ff5a36"/><path d="M60 40v86" stroke="#55565f" stroke-width="3"/><g transform="rotate(14 158 88)"><rect x="152" y="34" width="12" height="96" rx="5" fill="#2448e8"/><rect x="152" y="34" width="5" height="96" rx="2.5" fill="#7d97ff"/><path d="M152 130h12l-6 14Z" fill="#e9e6dc"/></g>`,
+  drill:`<ellipse cx="100" cy="150" rx="66" ry="6" fill="#000" opacity=".12"/><rect x="58" y="126" width="64" height="22" rx="5" fill="#2a2b31"/><path d="M72 84h38l-8 44H78Z" fill="#2a2b31"/><rect x="104" y="88" width="7" height="14" rx="3" fill="#ff5a36"/><path d="M34 46h104a20 20 0 0 1 0 40H34Z" fill="#ffd23f"/><path d="M34 72h120a20 20 0 0 1-16 14H34Z" fill="#e0b020"/><rect x="156" y="56" width="20" height="20" rx="3" fill="#2a2b31"/><rect x="176" y="62" width="20" height="8" fill="#8b96a3"/><path d="M44 54h70" stroke="#fff" stroke-width="4" opacity=".6" stroke-linecap="round"/>`,
+  backpack:`<ellipse cx="100" cy="150" rx="56" ry="7" fill="#000" opacity=".12"/><path d="M82 34a18 14 0 0 1 36 0" stroke="#2a2b31" stroke-width="7" fill="none"/><rect x="52" y="36" width="96" height="112" rx="28" fill="#2f6b4f"/><rect x="118" y="36" width="30" height="112" rx="15" fill="#22523c"/><rect x="66" y="94" width="68" height="44" rx="12" fill="#3f8a67"/><path d="M66 106h68" stroke="#22523c" stroke-width="3"/><rect x="94" y="99" width="12" height="5" rx="2" fill="#ffd23f"/><path d="M62 56q20-10 42-10" stroke="#5ea886" stroke-width="4" fill="none" stroke-linecap="round"/>`
+};
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clone = o => JSON.parse(JSON.stringify(o));
+const PUBLISHED = JSON.parse($('store-data').textContent);
+let D = clone(PUBLISHED);            // what the page shows (published, or the owner's draft)
+let owner = false, dirty = false, artNs = null, undo = null;
+
+// ---------- Links ----------
+function link(p){
+  const S = D.store, dom = S.amazonDomain || 'www.amazon.com', tag = encodeURIComponent(S.amazonTag || '');
+  if (p.url) {
+    try { const u = new URL(p.url);
+      if (/(^|\.)amazon\./.test(u.hostname) && !u.searchParams.has('tag') && S.amazonTag) u.searchParams.set('tag', S.amazonTag);
+      return u.protocol === 'https:' || u.protocol === 'http:' ? u.href : '#'; } catch { return '#'; }
+  }
+  if (p.asin) return `https://${dom}/dp/${encodeURIComponent(p.asin)}?tag=${tag}`;
+  return `https://${dom}/s?k=${encodeURIComponent(p.search || p.title)}&tag=${tag}`;
+}
+
+// ---------- Drawings ----------
+const A = window.ART || {};
+const art = (k, extra='') => `<svg viewBox="0 0 200 160" ${extra} aria-hidden="true">${A[k] || A.bottle}</svg>`;
+const place = (k,x,y,w) => `<svg x="${x}" y="${y}" width="${w}" height="${w*.8}" viewBox="0 0 200 160">${A[k]}</svg>`;
+$('shelf').innerHTML = `
+  <rect width="600" height="420" fill="var(--wall)"/>
+  <circle cx="470" cy="70" r="120" fill="#fff" opacity=".18"/>
+  <rect x="20" y="182" width="560" height="16" rx="3" fill="var(--woodtop)"/><rect x="20" y="198" width="560" height="10" fill="var(--wood)"/>
+  <rect x="20" y="372" width="560" height="16" rx="3" fill="var(--woodtop)"/><rect x="20" y="388" width="560" height="32" fill="var(--wood)"/>
+  <path d="M70 208h14l-14 22Z M516 208h14v22Z" fill="var(--wood)"/>
+  ${[['lamp',20],['books',155],['kettle',290],['headphones',425]].map(([k,x])=>place(k,x,70,150)).join('')}
+  ${[['shoe',20],['blocks',155],['planter',290],['backpack',425]].map(([k,x])=>place(k,x,260,150)).join('')}`;
+$('year').textContent = new Date().getFullYear();
+
+// ---------- Store ----------
+let cat = 'All';
+const chips = $('chips'), grid = $('grid'), q = $('q'), tiles = $('catGrid');
+const P = () => D.products;
+
+function card(p, i){
+  const pic = p.image
+    ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" onerror="this.hidden=true;this.nextElementSibling.hidden=false">${art(p.art, 'hidden')}`
+    : art(p.art);
+  return `<article class="card">
+    <div class="pic">${p.badge ? `<span class="badge">${esc(p.badge)}</span>` : ''}${pic}
+      ${owner ? `<div class="own"><button type="button" class="btn small" data-edit="${i}">Edit</button><button type="button" class="btn small ghost2" data-del="${i}">Remove</button></div>` : ''}</div>
+    <div class="body">
+      <span class="cat">${esc(p.category)}</span>
+      <h3>${esc(p.title)}</h3>
+      <p>${esc(p.blurb)}</p>
+      ${p.points?.length ? `<ul>${p.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <a class="btn" href="${esc(link(p))}" target="_blank" rel="sponsored nofollow noopener">View on Amazon</a>
+      <p class="note">See the current price on Amazon</p>
+    </div>
+  </article>`;
+}
+
+const ICON = Object.fromEntries(Object.entries({
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+  wa:'<path d="M4 20l1.4-4.2A8 8 0 1 1 8.2 18.6Z"/><path d="M9 9.5c.5 2.5 2.5 4.5 5 5l1-1.5-2-1-1 .8c-1-.5-1.8-1.3-2.3-2.3l.8-1-1-2Z" fill="currentColor"/>',
+  phone:'<path d="M6 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6.5 6.5l1.5-2L21 15v3a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/>',
+  ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>',
+  fb:'<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M15.5 8H14a2 2 0 0 0-2 2v11M9.5 13h5"/>',
+  yt:'<rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3Z" fill="currentColor"/>'
+}).map(([k, d]) => [k, `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`]));
+function social(v, base){
+  v = (v || '').trim(); if (!v) return null;
+  if (/^https?:\/\//i.test(v)) { try { const u = new URL(v); u.protocol = 'https:'; return [u.hostname.replace(/^www\./, '') + u.pathname.replace(/\/$/, ''), u.href]; } catch { return null; } }
+  if (/^[\w.-]+\.[a-z]{2,}\//i.test(v)) return social('https://' + v, base);
+  const name = v.replace(/^@/, '').replace(/[^\w.-]/g, ''); return name ? ['@' + name, base + name] : null;
+}
+function contacts(S){
+  const L = [], ph = (S.phone || '').replace(/[^\d+]/g, '');
+  if (S.contactEmail) L.push(['mail', 'Email', S.contactEmail, 'mailto:' + S.contactEmail]);
+  if (ph.length >= 6) L.push(['phone', 'Phone', S.phone, 'tel:' + ph]);
+  for (const [k, label, base] of [['ig', 'Instagram', 'https://www.instagram.com/'], ['fb', 'Facebook', 'https://www.facebook.com/'], ['yt', 'YouTube', 'https://www.youtube.com/@']]) {
+    const r = social(S[{ ig: 'instagram', fb: 'facebook', yt: 'youtube' }[k]], base); if (r) L.push([k, label, r[0], r[1]]);
+  }
+  return L;
+}
+function renderAll(){
+  const S = D.store, name = S.name || 'My store';
+  for (const id of ['storeName','footName']) $(id).textContent = name;
+  $('mail').textContent = S.contactEmail || '';
+  $('mailWrap').hidden = !S.contactEmail;
+  const cs = contacts(S);
+  $('clist').innerHTML = cs.length ? cs.map(([k, label, text, href]) => `<a class="ci" href="${esc(href)}"${href.startsWith('https:') ? ' target="_blank" rel="noopener"' : ''}>${ICON[k]}<div><b>${label}</b><span>${esc(text)}</span></div></a>`).join('')
+    : owner ? '<p class="msg">Add your contact details in Store settings. Empty ones stay hidden from customers.</p>' : '';
+  $('contact').hidden = !cs.length && !owner; $('navContact').hidden = !cs.length && !owner;
+  $('site').textContent = S.website || '';
+  $('sampleNote').hidden = !P().some(p => p.sample);
+  const cats = [...new Set(P().map(p => p.category).filter(Boolean))];
+  if (cat !== 'All' && !cats.includes(cat)) cat = 'All';
+  $('cats').hidden = !cats.length;
+  document.querySelector('#shop .tools').hidden = !P().length;
+  tiles.innerHTML = cats.map(c => { const ps = P().filter(p => p.category === c), f = ps.find(p => p.image);
+    return `<button type="button" data-c="${esc(c)}">${f ? `<img src="${esc(f.image)}" alt="">` : art(ps[0].art)}<span>${esc(c)}</span><small>${ps.length} pick${ps.length>1?'s':''}</small></button>`; }).join('');
+  chips.innerHTML = ['All', ...cats].map(c => `<button type="button" data-c="${esc(c)}" aria-pressed="${c===cat}">${esc(c)}</button>`).join('');
+  render();
+}
+
+function render(){
+  const t = q.value.trim().toLowerCase();
+  const list = P().map((p, i) => [p, i]).filter(([p]) => (cat === 'All' || p.category === cat) &&
+    (!t || [p.title, p.category, p.blurb, ...(p.points||[])].join(' ').toLowerCase().includes(t)));
+  grid.innerHTML = (owner ? `<button type="button" class="addcard" data-add="1"><span>+</span>Add a product</button>` : '') +
+    (list.length ? list.map(([p, i]) => card(p, i)).join('')
+      : !P().length ? (owner ? '' : '<div class="empty">New products are coming soon. Check back shortly.</div>')
+      : `<div class="empty">Nothing matches “${esc(q.value)}”. Try another word or category.</div>`);
+  $('count').textContent = P().length ? `${list.length} of ${P().length} products` : '';
+}
+
+function setCat(c){
+  cat = c;
+  for (const x of chips.children) x.setAttribute('aria-pressed', x.dataset.c === c);
+  render();
+}
+tiles.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setCat(b.dataset.c); $('shop').scrollIntoView(); });
+chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setCat(b.dataset.c); });
+q.addEventListener('input', render);
+grid.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || !owner) return;
+  if (b.dataset.add) openProduct(-1);
+  if (b.dataset.edit) openProduct(+b.dataset.edit);
+  if (b.dataset.del) {
+    const i = +b.dataset.del; undo = { i, p: P()[i] };
+    P().splice(i, 1); changed(); toast(`Removed “${undo.p.title}”.`, true);
+  }
+});
+renderAll();
+
+// ---------- Manager login ----------
+// Only a salted PBKDF2 hash of "email + password" is stored, never the email or password themselves.
+const SALT = '53ea82ee6dc248ae70a4913ba0489882', HASH = '8e58938e1ae0fa064ea5d789eb749fbfd518b88442c24bf97410d964adae1dd2', SKEY = 'modnest-owner', DKEY = 'modnest-draft';
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+async function check(mail, pass){
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(mail.trim().toLowerCase() + '\n' + pass), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new Uint8Array(SALT.match(/../g).map(h => parseInt(h, 16))), iterations: 300000 }, key, 256);
+  return hex(bits) === HASH;
+}
+const store = {
+  get(k){ try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v){ try { sessionStorage.setItem(k, v); } catch {} },
+  del(k){ try { sessionStorage.removeItem(k); } catch {} },
+};
+const draft = {
+  load(){ try { return JSON.parse(localStorage.getItem(DKEY)); } catch { return null; } },
+  save(){ try { localStorage.setItem(DKEY, JSON.stringify(D)); return true; } catch { return false; } },
+  clear(){ try { localStorage.removeItem(DKEY); } catch {} },
+};
+
+$('loginLink').addEventListener('click', () => { $('l-msg').textContent = ''; $('loginDlg').showModal(); });
+let tries = 0;
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = $('l-msg'), btn = $('l-btn');
+  if (e.submitter?.value === 'cancel') { $('loginDlg').close(); return; }
+  btn.disabled = true; btn.textContent = 'Checking…'; msg.textContent = '';
+  let good = false;
+  try { good = await check($('l-mail').value, $('l-pass').value); }
+  catch { msg.textContent = 'This browser can’t check the password. Try Chrome, Edge, Safari or Firefox.'; }
+  if (good) { store.set(SKEY, HASH); $('l-pass').value = ''; $('loginDlg').close(); enterOwner(); $('shop').scrollIntoView(); }
+  else {
+    tries++; if (!msg.textContent) msg.textContent = 'Wrong email or password.';
+    if (tries >= 5) { msg.textContent = 'Too many attempts. Wait 30 seconds.'; await new Promise(r => setTimeout(r, 30000)); tries = 0; msg.textContent = ''; }
+  }
+  btn.disabled = false; btn.textContent = 'Sign in';
+});
+
+function enterOwner(){
+  owner = true; document.body.classList.add('owner'); $('ownerBar').hidden = false;
+  const d = draft.load();
+  if (d && Array.isArray(d.products) && JSON.stringify(d) !== JSON.stringify(PUBLISHED)) { D = d; dirty = true; }
+  renderAll(); bar();
+  $('pubMsg').textContent = 'Connecting…';
+  const use = window.claude?.use ? window.claude.use('artifact') : Promise.resolve(null);
+  Promise.resolve(use).then(ns => { artNs = ns; bar(); }, () => { artNs = null; bar(); });
+}
+$('logout').addEventListener('click', () => { store.del(SKEY); location.reload(); });
+if (store.get(SKEY) === HASH) enterOwner();
+
+function changed(){ dirty = JSON.stringify(D) !== JSON.stringify(PUBLISHED); if (!draft.save()) toast('This browser is out of space for photos. Publish now so nothing is lost.'); else if (!dirty) draft.clear(); renderAll(); bar(); }
+function bar(){
+  $('pubBtn').disabled = !dirty || !artNs;
+  $('discard').hidden = !dirty;
+  $('pubMsg').textContent = !artNs ? (artNs === null ? 'To publish, open this page on claude.ai while signed in.' : 'Connecting…')
+    : dirty ? 'You have unpublished changes.' : 'Everything is published.';
+}
+$('discard').addEventListener('click', () => { D = clone(PUBLISHED); draft.clear(); changed(); toast('Changes discarded.'); });
+
+// ---------- Toast ----------
+let toastT;
+function toast(text, withUndo){
+  const t = $('toast'); t.querySelector('span').textContent = text; $('undoBtn').hidden = !withUndo; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 7000);
+}
+$('undoBtn').addEventListener('click', () => {
+  if (undo?.all) D.products = undo.all; else if (undo) P().splice(undo.i, 0, undo.p);
+  if (undo) { undo = null; changed(); }
+  $('toast').hidden = true;
+});
+
+// ---------- Product editor ----------
+$('f-art').innerHTML = Object.keys(A).map(k => `<option value="${k}">${k}</option>`).join('');
+let editIdx = -1, photo = '';
+function openProduct(i){
+  editIdx = i; const p = i >= 0 ? P()[i] : null;
+  $('prodTitle').textContent = p ? 'Edit product' : 'Add a product';
+  $('f-save').textContent = p ? 'Save' : 'Add product';
+  $('f-title').value = p?.title || ''; $('f-cat').value = p?.category || ''; $('f-badge').value = p?.badge || '';
+  $('f-blurb').value = p?.blurb || ''; $('f-p1').value = p?.points?.[0] || ''; $('f-p2').value = p?.points?.[1] || '';
+  $('f-url').value = p?.url || (p ? link(p) : ''); $('f-art').value = p?.art && A[p.art] ? p.art : 'bottle';
+  photo = p?.image || ''; $('f-photo').value = ''; $('photoMsg').textContent = ''; $('photoMsg').className = 'msg';
+  $('catList').innerHTML = [...new Set(P().map(x => x.category).filter(Boolean))].map(c => `<option value="${esc(c)}">`).join('');
+  checkUrl(); thumb(); $('prodDlg').showModal();
+}
+const thumb = () => { $('photoThumb').innerHTML = photo ? `<img src="${esc(photo)}" alt="">` : art($('f-art').value); $('clearPhoto').hidden = !photo; };
+$('f-art').addEventListener('change', thumb);
+$('clearPhoto').addEventListener('click', () => { photo = ''; $('f-photo').value = ''; thumb(); });
+
+function checkUrl(){
+  const raw = $('f-url').value.trim(), m = $('urlMsg'); m.className = 'msg'; m.textContent = '';
+  if (!raw) return true;
+  let u; try { u = new URL(raw); } catch { m.className = 'msg bad'; m.textContent = 'That doesn’t look like a web link. It should start with https://'; return false; }
+  const h = u.hostname;
+  if (/^(amzn\.(to|eu|asia)|a\.co)$/.test(h)) { m.textContent = 'Short Amazon link: your tracking ID is already inside it.'; return true; }
+  if (!/(^|\.)amazon\./.test(h)) { m.className = 'msg bad'; m.textContent = 'This isn’t an Amazon link. Use the link from Amazon’s SiteStripe bar.'; return false; }
+  m.textContent = u.searchParams.has('tag') ? `Tracking ID found: ${u.searchParams.get('tag')}` : 'Your store’s tracking ID will be added to this link automatically.';
+  return true;
+}
+$('f-url').addEventListener('input', checkUrl);
+
+function shrink(file){
+  return new Promise((ok, no) => {
+    const img = new Image(), src = URL.createObjectURL(file);
+    img.onload = () => {
+      const r = Math.min(1, 800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(src); ok(c.toDataURL('image/jpeg', .8));
+    };
+    img.onerror = () => { URL.revokeObjectURL(src); no(); };
+    img.src = src;
+  });
+}
+async function takePhoto(file){
+  if (!file) return;
+  const m = $('photoMsg'); m.className = 'msg'; m.textContent = 'Preparing photo…';
+  try { photo = await shrink(file); m.textContent = `Photo ready (${Math.round(photo.length * .75 / 1024)} KB).`; thumb(); }
+  catch { m.className = 'msg bad'; m.textContent = 'This photo couldn’t be opened. Use a JPG or PNG (iPhone HEIC photos need converting first).'; }
+}
+$('f-photo').addEventListener('change', e => takePhoto(e.target.files[0]));
+const drop = $('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); takePhoto(e.dataTransfer.files[0]); });
+
+$('prodForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.submitter?.value === 'cancel') { $('prodDlg').close(); return; }
+  if (!checkUrl()) { $('f-url').focus(); return; }
+  const v = k => $('f-' + k).value.trim();
+  const p = { title: v('title'), category: v('cat'), art: v('art'), blurb: v('blurb'), points: [v('p1'), v('p2')].filter(Boolean), url: v('url') };
+  if (v('badge')) p.badge = v('badge');
+  if (photo) p.image = photo;
+  if (editIdx >= 0) P()[editIdx] = p; else P().unshift(p);
+  $('prodDlg').close(); changed();
+  toast(editIdx >= 0 ? 'Product saved. Click Publish to put it live.' : 'Product added. Click Publish to put it live.');
+});
+$('removeSamples').addEventListener('click', () => {
+  const n = P().filter(p => p.sample).length; if (!n) { toast('There are no sample products left.'); return; }
+  const before = P().slice(); D.products = P().filter(p => !p.sample);
+  undo = null; changed(); toast(`Removed ${n} sample products.`, true);
+  undo = { all: before };
+});
+
+// ---------- Settings ----------
+const SETS = { 's-name':'name', 's-site':'website', 's-tag':'amazonTag', 's-dom':'amazonDomain', 's-mail':'contactEmail', 's-phone':'phone', 's-ig':'instagram', 's-fb':'facebook', 's-yt':'youtube' };
+const DOMAINS = ['www.amazon.com','www.amazon.in','www.amazon.co.uk','www.amazon.ca','www.amazon.com.au','www.amazon.de','www.amazon.fr','www.amazon.it','www.amazon.es','www.amazon.co.jp','www.amazon.ae','www.amazon.sa','www.amazon.com.br','www.amazon.com.mx','www.amazon.nl','www.amazon.sg'];
+$('s-dom').innerHTML = DOMAINS.map(d => `<option>${d}</option>`).join('');
+$('openSettings').addEventListener('click', () => {
+  for (const [id, k] of Object.entries(SETS)) $(id).value = D.store[k] || (id === 's-dom' ? 'www.amazon.com' : '');
+  $('setDlg').showModal();
+});
+$('setForm').addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.submitter?.value !== 'cancel') { for (const [id, k] of Object.entries(SETS)) D.store[k] = $(id).value.trim(); changed(); toast('Settings saved. Click Publish to put them live.'); }
+  $('setDlg').close();
+});
+
+// ---------- Publish ----------
+// The page rebuilds itself from its own marked sections, with the new store data in place of the old.
+const MK = n => '<!' + '--modnest:' + n + '--' + '>';
+$('pubBtn').addEventListener('click', async () => {
+  if (!artNs || !dirty) return;
+  const btn = $('pubBtn'); btn.disabled = true; $('pubMsg').textContent = 'Publishing…';
+  try {
+    const src = await (await fetch(location.href.split('#')[0], { cache: 'no-store' })).text();
+    const part = n => { const a = src.indexOf(MK(n)), b = src.indexOf(MK('/' + n));
+      if (a < 0 || b < a || src.indexOf(MK(n), a + 1) >= 0) throw new Error('source'); return src.slice(a, b + MK('/' + n).length); };
+    const head = part('head'), body = part('body'), data = part('data');
+    const json = JSON.stringify(D).replace(/[<\u2028\u2029]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+    const fresh = MK('data') + '<script type="application/json" id="store-data">' + json + '</' + 'script>' + MK('/data');
+    const html = '<!DOCTYPE html>\n<html lang="en">\n<head>\n' + head + '\n</head>\n<body>\n' + body.replace(data, () => fresh) + '\n</body>\n</html>\n';
+    await artNs.publish(html);
+    draft.clear(); dirty = false; $('pubMsg').textContent = 'Published. Reloading…';
+  } catch (err) {
+    const c = err?.code || err?.name || err?.message || '';
+    $('pubMsg').textContent = /not_writer|not_granted/.test(c) ? 'Only the owner of this page can publish. Open it on claude.ai while signed in.'
+      : /conflict/.test(c) ? 'The store changed somewhere else. Reload the page, sign in, and publish again.'
+      : 'Publishing didn’t work. Your changes are kept in this browser: try again in a moment.';
+    btn.disabled = false;
+  }
+});
+}
+</script>
+<!--modnest:/body-->
+</body>
+</html>
