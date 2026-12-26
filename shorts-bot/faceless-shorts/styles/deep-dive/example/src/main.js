@@ -5,6 +5,7 @@ import { W, H, setCtx, ctx, clamp } from './core/lib.js';
 import { T, loadTiming } from './core/timing.js';
 import { buildCaptions, drawCaption, captionList } from './core/captions.js';
 import { makeEngine, RES, AA } from './core/engine.js';
+import { drawEndcard, cardDur } from './core/endcard.js';
 import { buildShots } from './shots.js';
 
 const cv = document.getElementById('cv'), GL = document.getElementById('gl');
@@ -21,7 +22,8 @@ function draw(t) {
   ctx.globalAlpha = 1; ctx.letterSpacing = '0px';
   const fade = Math.min(clamp(t / 0.25), clamp((T.dur - t) / 0.4));
   if (fade < 1) { ctx.fillStyle = '#000'; ctx.globalAlpha = 1 - fade; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
-  drawCaption(t);
+  const ct = T.dur - cardDur(OP.script);
+  if (t < ct) drawCaption(t); else drawEndcard(OP.script, t - ct);
 }
 
 (async () => {
@@ -40,7 +42,7 @@ function draw(t) {
     OP.frame = (t, q = 0.92) => { draw(t); return cv.toDataURL('image/jpeg', q); };
     OP.shots = () => shots.map((s, i) => ({ id: s.id, at: +s.at.toFixed(3), end: +(i < shots.length - 1 ? shots[i + 1].at : T.dur).toFixed(3), note: s.note || '' }));
     OP.captions = () => captionList().map((c) => ({ s: +c.s.toFixed(3), e: +c.e.toFixed(3), text: c.words.map((w) => (w.hi ? '*' : '') + w.txt).join(' ') }));
-    OP.cues = () => cues.slice().sort((a, b) => a.t - b.t);
+    OP.cues = () => (cardDur(script) ? [...cues, { t: T.dur - cardDur(script), type: 'whoosh' }] : cues.slice()).sort((a, b) => a.t - b.t);
     OP.ready = true;
     const q = new URLSearchParams(location.search);
     if (!q.has('capture')) {

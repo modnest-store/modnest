@@ -24,6 +24,12 @@ Example: `example/` = **WHAT HAPPENS IF YOU HOLD YOUR BREATH?** (37 s, 11 shots)
   (`Wd('blood', 2)`), e.g. x-ray lungs → cut on "blood" → inside the vessel.
 - Music: `"tension"` (low drone + slow pulse) for body/danger topics, `"bed"` for light ones.
 
+- **End card on EVERY video (the user's standing rule, 2026-12-26):** after the last spoken word the picture dims and the
+  video's title appears in capitals (white line + yellow line) with "Follow for more everyday science" under it, for ~2.3 s.
+  Set it in script.json: `"outro": 2.7, "endcard": { "top": "YOUR HEART CAN BEAT", "hi": "OUTSIDE YOUR BODY", "follow":
+  "Follow for more everyday science", "dur": 2.3 }`. `src/core/endcard.js` draws it by itself and hides the captions; don't put
+  other pills or labels in the last 2.3 s. Check a frame from its middle in QA.
+
 ## 3. Engine map (`example/src/`)
 | file | gives you |
 |---|---|

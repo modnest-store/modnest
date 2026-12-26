@@ -3,7 +3,8 @@
   "voice": "am_michael",
   "speed": 1.0,
   "lead": 0.35,
-  "outro": 1.0,
+  "outro": 2.7,
+  "endcard": { "top": "WHAT HAPPENS IF YOU", "hi": "HOLD YOUR BREATH?", "follow": "Follow for more everyday science", "dur": 2.3 },
   "gap": 0.26,
   "music": "tension",
   "sources": [

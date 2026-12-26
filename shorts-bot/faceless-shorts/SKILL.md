@@ -64,6 +64,9 @@ reliable source (list them in `script.json` "sources"). Health topics: accurate,
    `SKILL/scripts/py tools/mix.py .` → QA (section 4) → `node tools/capture.mjs video renders/<name>.mp4`.
    Iterating on one shot: `node tools/capture.mjs frames review/f "4.2,4.6"` and look.
 
+**Every video ends with an end card** (the user's standing rule): the video's title (white + yellow line) and "Follow for more
+everyday science". In Deep Dive 3D set `"endcard"` in script.json (see its STYLE.md); in another style, draw the same card.
+
 ## 4. QA: never show a frame you haven't looked at
 `node tools/capture.mjs sheet review/all.jpg 0.5 10` (a frame every 0.5 s, time-stamped) and read the whole sheet, then key
 frames full size. For every frame ask:
