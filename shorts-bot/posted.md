@@ -6,3 +6,4 @@ One line per posted short (date · style · topic · YouTube link). The daily ta
 - 2026-12-22 · deep-dive · Your Stomach Should Be Eating Itself Right Now · https://www.youtube.com/watch?v=_hcfbrBxqTs
 - 2026-12-23 · deep-dive · Your Body Is Glowing Right Now (You Just Can't See It) · https://www.youtube.com/watch?v=opLd4v6r17c
 - 2026-12-26 · deep-dive · Your Heart Can Beat Outside Your Body · https://www.youtube.com/watch?v=XA4gExLL0Qw
+- 2026-12-27 · deep-dive · Something Is Eating Your Skeleton Right Now · https://www.youtube.com/watch?v=jl10PRRgoVw
