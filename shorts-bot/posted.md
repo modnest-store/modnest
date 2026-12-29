@@ -8,3 +8,4 @@ One line per posted short (date · style · topic · YouTube link). The daily ta
 - 2026-12-26 · deep-dive · Your Heart Can Beat Outside Your Body · https://www.youtube.com/watch?v=XA4gExLL0Qw
 - 2026-12-27 · deep-dive · Something Is Eating Your Skeleton Right Now · https://www.youtube.com/watch?v=jl10PRRgoVw
 - 2026-12-28 · deep-dive · Tonight, Your Brain Will Paralyze You · https://www.youtube.com/watch?v=WtBrb7EU9Zs
+- 2026-12-29 · deep-dive · Your Poop Is Brown Because of Dead Blood Cells · https://www.youtube.com/watch?v=qGPDMPDZhrc
