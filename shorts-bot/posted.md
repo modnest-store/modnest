@@ -11,3 +11,4 @@ One line per posted short (date · style · topic · YouTube link). The daily ta
 - 2026-12-29 · deep-dive · Your Poop Is Brown Because of Dead Blood Cells · https://www.youtube.com/watch?v=qGPDMPDZhrc
 - 2026-12-30 · deep-dive · By Tonight, Your Body Will Shrink · https://www.youtube.com/watch?v=lmXMS8cTAd8
 - 2026-12-31 · deep-dive · This Man Has Three Kidneys (His Doctors Did It on Purpose) · https://www.youtube.com/watch?v=gfM8F_tyb20
+- 2027-01-01 · deep-dive · Half Your Nose Is Switched Off Right Now · https://www.youtube.com/watch?v=gremTr3NJ8o
